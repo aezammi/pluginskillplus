@@ -1,0 +1,4 @@
+interface:
+  display_name: "PluginSkillPlus"
+  short_description: "Secure Minecraft plugin development rulebook"
+  default_prompt: "Use $pluginskillplus to build or review a secure Paper plugin with economy, GUI, command, storage, and release checks."
