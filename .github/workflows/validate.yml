@@ -1,0 +1,34 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  skill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate skill metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          text = Path("SKILL.md").read_text(encoding="utf-8")
+          if not text.startswith("---\n"):
+              raise SystemExit("SKILL.md must start with YAML frontmatter")
+          end = text.find("\n---\n", 4)
+          if end < 0:
+              raise SystemExit("SKILL.md frontmatter is not closed")
+          frontmatter = text[4:end]
+          required = {"name:", "description:"}
+          missing = [key for key in required if key not in frontmatter]
+          if missing:
+              raise SystemExit(f"missing frontmatter keys: {missing}")
+          if "name: pluginskillplus" not in frontmatter:
+              raise SystemExit("unexpected skill name")
+          print("Skill metadata is valid.")
+          PY
+
+      - name: Audit skill repository
+        run: python3 scripts/plugin_security_audit.py .
