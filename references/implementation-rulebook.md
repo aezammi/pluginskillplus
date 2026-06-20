@@ -40,6 +40,8 @@ Small one-file plugins can stay one-file only when behavior is simple and low-ri
 
 ## Main Class Lifecycle
 
+Do not put plugin logic in the main class constructor. Paper's lifecycle docs warn that normal API availability is not guaranteed there. Use `onLoad` only for early non-Bukkit initialization and `onEnable` for registration/startup.
+
 `onEnable` should:
 
 1. Load or create config defaults.
@@ -51,6 +53,8 @@ Small one-file plugins can stay one-file only when behavior is simple and low-ri
 7. Start scheduled tasks and external listeners.
 8. Log enabled status and degraded dependencies.
 
+Avoid heavy world/player/entity interaction during early enable. If a feature needs online player state after other plugins have settled, schedule a delayed task and re-check that the plugin is still enabled.
+
 `onDisable` should:
 
 1. Stop network receivers/executors.
@@ -60,6 +64,25 @@ Small one-file plugins can stay one-file only when behavior is simple and low-ri
 5. Avoid starting new async work.
 
 Do not silently continue when a hard dependency is missing for core behavior. Disable the plugin or disable only that feature with clear logs.
+
+## Descriptor And Loading Rules
+
+`plugin.yml` or `paper-plugin.yml` is part of the runtime contract, not documentation.
+
+Descriptor must include:
+
+- `name`.
+- `version`.
+- `main`.
+- `api-version`.
+- `commands` for every legacy Bukkit command registered through `getCommand`.
+- `permissions` for every permission checked in code where practical.
+- `depend` for hard dependencies needed at enable time.
+- `softdepend` for optional integrations that change behavior if present.
+
+If `api-version` is missing, modern Paper loads the plugin as legacy and prints warnings. Treat that as a release defect unless maintaining a deliberately legacy plugin.
+
+Only set `folia-supported: true` when the plugin is actually built around Folia-safe schedulers and region/entity ownership rules. The flag alone is not support.
 
 ## Commands
 
@@ -76,6 +99,8 @@ Every command handler should follow:
 9. Keep messages consistent with prefix helper.
 
 Do not let command aliases bypass permissions. Route all aliases into the same handler.
+
+For modern Paper command work, prefer Brigadier-style command trees only when the project already targets Paper-specific APIs. For cross-Spigot compatibility, keep Bukkit command registration, but still model commands as a tree internally: root, subcommand, arguments, requirements, executor, suggestions.
 
 Tab completion should:
 
@@ -104,6 +129,8 @@ Listeners should early-return on:
 - Unknown holder/session.
 - Invalid world/state.
 
+Do not call unsafe inventory-open/close methods from inside inventory modification events. If a click/drag handler needs to open, close, or re-render an inventory after the event, cancel the event and schedule the UI operation for the next tick.
+
 ## Configuration
 
 Create missing defaults without overwriting admin edits.
@@ -119,6 +146,8 @@ Use comments/documentation in config files for dangerous settings:
 
 Keep secret configs separate from public defaults. Example: `integrations/merra.yml`, `webhooksandai/aiapiinfo.yml`.
 
+Use `saveResource(name, false)` or `saveDefaultConfig()` for first-run defaults. Never pass replace/overwrite behavior during normal startup unless running an explicit migration with backup.
+
 When loading configs:
 
 - Clamp numeric values.
@@ -128,6 +157,8 @@ When loading configs:
 - Skip invalid entries and log warnings.
 
 Do not crash the whole plugin for one bad optional config item unless it would create an unsafe state.
+
+File load/save can block the tick thread. For large files or frequent saves, write snapshots asynchronously and return to the main thread only for Bukkit state updates. Do not read mutable Bukkit objects from the async save task.
 
 ## Data Model
 
@@ -159,6 +190,8 @@ PlaceholderAPI expansions must:
 - Never mutate state as a side effect of a placeholder request.
 
 Do not let placeholder text include secrets or raw unescaped external data.
+
+Placeholder calls can be frequent. Keep them side-effect free, bounded, and cache-backed. Never perform HTTP, SQL scans, or file saves directly inside a placeholder method.
 
 ## Permissions
 

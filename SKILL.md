@@ -20,10 +20,13 @@ Use this skill as a practical engineering rulebook for secure Paper plugin devel
    - Economy, rewards, shops, trades, and player markets: `references/economy-and-rewards.md`
    - Inventories, GUIs, item safety, and player interaction: `references/inventory-and-items.md`
    - Storage, config, migration, async, and external integrations: `references/storage-config-integrations.md`
+   - Modern Paper API research and platform rules: `references/modern-paper-research.md`
+   - Dependency and integration rules: `references/dependency-integrations.md`
    - Testing, deployment, and release gates: `references/testing-release.md`
    - Exhaustive engineering checklist: `references/exhaustive-checklists.md`
    - AI development workflow for ambiguous requests: `references/ai-development-workflow.md`
    - Lessons extracted from the three source repos: `references/source-lessons.md`
+   - Primary research sources used to maintain this skill: `references/research-sources.md`
 3. Inspect the current source before changing behavior. Prefer established package layout, command style, config layout, naming, and build script style.
 4. Treat every player-controlled value as hostile: command text, item metadata, inventory clicks, chat/sign prompts, usernames, external packets, YAML paths, webhook payloads, and API responses.
 5. Model every value-transfer feature as a transaction: validate, reserve/charge, mutate state, deliver, save, log, and compensate/refund when possible.
@@ -73,7 +76,7 @@ Use this skill as a practical engineering rulebook for secure Paper plugin devel
 ## Scripts
 
 - `scripts/plugin_security_audit.py <path>` scans source trees or jars for common plugin release blockers: hard-coded secrets, webhook URLs, dangerous runtime execution, URLClassLoader, suspicious remote jar endpoints, unsafe command dispatch patterns, and missing GUI cancellation hints.
-- `scripts/plugin_rulebook_check.py <path>` runs lightweight source-structure checks and prints implementation reminders for plugin.yml commands, permission references, event listeners, storage files, and build artifacts.
+- `scripts/plugin_rulebook_check.py <path>` runs lightweight source-structure checks and prints implementation reminders for plugin.yml fields, command registration, permissions, event listeners, GUI drag coverage, storage files, scheduler/Folia risks, and build artifacts.
 
 Scripts are not a substitute for reasoning. Use them as a deterministic gate after reading the relevant source.
 

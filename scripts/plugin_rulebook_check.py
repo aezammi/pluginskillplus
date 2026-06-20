@@ -16,6 +16,7 @@ def main() -> int:
     java_files = list(root.rglob("*.java")) if root.is_dir() else [root]
     plugin_yml = list(root.rglob("plugin.yml")) + list(root.rglob("paper-plugin.yml")) if root.is_dir() else []
     text = "\n".join(read(p) for p in java_files if p.is_file())
+    descriptor_text = "\n".join(read(p) for p in plugin_yml if p.is_file())
 
     checks = [
         ("commands", "onCommand" in text or "CommandExecutor" in text),
@@ -37,12 +38,37 @@ def main() -> int:
         print("  TODO plugin.yml or paper-plugin.yml not found")
     else:
         print("  OK  plugin descriptor found: " + ", ".join(str(p) for p in plugin_yml[:3]))
+        for field in ("name:", "version:", "main:", "api-version:"):
+            if field not in descriptor_text:
+                print(f"  TODO descriptor missing {field}")
+
+    command_names = set(re.findall(r'getCommand\("([^"]+)"\)', text))
+    descriptor_commands = set()
+    in_commands = False
+    for line in descriptor_text.splitlines():
+        if re.match(r"^commands:\s*$", line):
+            in_commands = True
+            continue
+        if in_commands and line and not line.startswith((" ", "\t")):
+            in_commands = False
+        if in_commands:
+            match = re.match(r"^\s{2,}([A-Za-z0-9_.:-]+):\s*$", line)
+            if match:
+                descriptor_commands.add(match.group(1))
+    for command in sorted(command_names - descriptor_commands):
+        print(f"  TODO getCommand(\"{command}\") not found under descriptor commands")
 
     dispatches = [m.start() for m in re.finditer(r"Bukkit\.dispatchCommand", text)]
     if dispatches:
         print("  REVIEW command dispatch exists; verify allowlisted roots and safe placeholders")
     if "InventoryClickEvent" in text and "InventoryDragEvent" not in text:
         print("  REVIEW click GUI exists without drag handler; drag dupe risk")
+    if "folia-supported: true" in descriptor_text and ("Bukkit.getScheduler()" in text or "BukkitScheduler" in text):
+        print("  REVIEW folia-supported true with BukkitScheduler references; audit scheduler ownership")
+    if "runTaskAsynchronously" in text or "runTaskTimerAsynchronously" in text:
+        print("  REVIEW async scheduler used; verify no Bukkit API access inside async task")
+    if "AsyncPlayerChatEvent" in text:
+        print("  REVIEW AsyncPlayerChatEvent used; prefer modern AsyncChatEvent on current Paper")
     return 0
 
 if __name__ == "__main__":

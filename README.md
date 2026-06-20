@@ -40,6 +40,7 @@ It is not a vague checklist. It gives concrete rules for the exact places Minecr
 | Integrations | PlaceholderAPI, LuckPerms, Vault, Votifier-style vote receivers, HTTP APIs, Discord webhooks |
 | Storage | YAML path sanitization, SQLite prepared statements, migrations, runtime state separation |
 | Release | Source and jar scanning, secret checks, suspicious loader checks, deployment rules |
+| Modern Paper | Lifecycle rules, `plugin.yml`, PDC, custom holders, scheduler/Folia guidance, async chat, plugin messaging |
 
 ## Install
 
@@ -68,10 +69,13 @@ pluginskillplus/
 │   ├── economy-and-rewards.md
 │   ├── inventory-and-items.md
 │   ├── storage-config-integrations.md
+│   ├── modern-paper-research.md
+│   ├── dependency-integrations.md
 │   ├── testing-release.md
 │   ├── exhaustive-checklists.md
 │   ├── ai-development-workflow.md
-│   └── source-lessons.md
+│   ├── source-lessons.md
+│   └── research-sources.md
 └── scripts/
     ├── plugin_security_audit.py
     └── plugin_rulebook_check.py
@@ -121,4 +125,3 @@ Use $pluginskillplus to design a secure player auction house with Vault, YAML st
 ## Philosophy
 
 Minecraft plugin bugs are usually not syntax bugs. They are transaction bugs, trust-boundary bugs, reload bugs, and weird-inventory-action bugs. PluginSkillPlus exists so an AI agent remembers those failure modes before writing code.
-

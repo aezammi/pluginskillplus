@@ -32,6 +32,8 @@ Assume attackers can:
 
 Build every feature so one failed assumption does not mint value.
 
+Apply secure-code-review thinking to plugin code: look for missing server-side validation, unsafe query construction, unsafe file paths, user-controlled command execution, weak access checks, cryptographic misuse, sensitive logging, and insecure defaults. Minecraft plugins are not web apps, but the same trust-boundary mistakes become item dupes, arbitrary console commands, or leaked secrets.
+
 ## Value-Transfer Transaction Rules
 
 Every transaction must have a written state machine. At minimum:
@@ -272,6 +274,8 @@ Use:
 
 - HTTPS endpoints.
 - Timeouts.
+- Request size limits.
+- Response size limits where practical.
 - Auth headers that do not appear in logs.
 - HMAC signatures or equivalent for public/server-client integrations.
 - Unique nonce per signed request.
@@ -295,6 +299,8 @@ For webhooks:
 - Trim messages to provider limits.
 - Escape markdown/JSON/HTML where relevant.
 - Avoid sending secrets, player IPs, or internal paths unless explicitly needed for staff.
+
+Log repeated validation failures at a controlled rate. Bursts of invalid signatures, oversized packets, or malformed commands are security signals, but unbounded logging can become a lag or disk-fill issue.
 
 ## Vote Receiver Security
 

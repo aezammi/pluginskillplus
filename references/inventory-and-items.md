@@ -19,6 +19,8 @@ if (!(holder instanceof ExampleHolder example)) return;
 
 Do not depend on inventory titles. Titles can collide and are not authoritative.
 
+Paper's current custom holder guidance explicitly recommends holder checks for plugin-created inventories. Store page, category, transaction id, or immutable context on the holder instead of reverse-parsing UI text.
+
 ## Click Handling
 
 For managed GUI:
@@ -33,6 +35,8 @@ For managed GUI:
 8. Handle only intended click types.
 
 Block unsupported actions. Never assume a normal left-click.
+
+If a handler needs to close/open another inventory from a click path, cancel first and schedule that UI change for the next tick. Inventory click/drag events are fired during inventory mutation; immediate UI changes can be overwritten or corrupt assumptions.
 
 High-risk `InventoryAction` values:
 
@@ -58,6 +62,8 @@ High-risk `InventoryAction` values:
 If any raw dragged slot touches the top GUI and the GUI is read-only, cancel.
 
 If a GUI accepts input slots, allow only those slots and cancel if any dragged slot touches controls or display slots.
+
+Canceling the drag prevents the drag result map from applying. If you need to modify slots touched by the drag, cancel and apply your own change after the event or on the next tick.
 
 For trades, if drag changes own slots, reset ready state and sync displays.
 
@@ -89,6 +95,8 @@ Rules:
 
 Prefer menus, item pickers, and controlled enum choices over free text.
 
+On modern Paper, use `AsyncChatEvent` for chat prompts and remember it is asynchronous. Parse text there, then schedule Bukkit state changes back onto the correct server thread. Avoid the deprecated Bukkit conversation API for new prompt systems.
+
 ## Item Rendering
 
 When showing a listing/reward/order item:
@@ -98,6 +106,8 @@ When showing a listing/reward/order item:
 - Never mutate stored item.
 - Add clear lore for price, seller, age, click behavior.
 - Do not store business logic in lore.
+
+Use Persistent Data Container for plugin-owned tags when you must mark items, entities, worlds, or tile states. Do not use lore/display names as authority; they are user-visible and collision-prone. Reuse `NamespacedKey` objects and remember PDC movement between holder types is not always automatic.
 
 ## Item Validation
 
